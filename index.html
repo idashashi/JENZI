@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jenzi — описание продукта и целевой архитектуры</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #e8e8e8;
+    padding: 40px 40px 40px 180px;
+    min-width: 960px;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #555;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .tier-wrap { position: relative; }
+  .tier-label {
+    position: absolute;
+    left: -160px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tier-label-text {
+    font-size: 9px; font-weight: 600; color: #444;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    text-align: right; line-height: 1.5; max-width: 120px;
+  }
+  .tier-line { width: 18px; height: 1px; background: #333; flex-shrink: 0; }
+
+  .top-modes { display: flex; gap: 16px; justify-content: center; margin-bottom: 14px; }
+  .mode-box {
+    padding: 11px 32px; border-radius: 8px;
+    font-size: 15px; font-weight: 700; text-align: center; min-width: 200px;
+  }
+  .mode-lifestyle { background: #2d1b4e; color: #b090e8; border: 1px solid #4a2a80; }
+  .mode-learning  { background: #0a5f5f; color: #4ecca3; border: 1px solid #0e8080; }
+
+  .connector-row { display: flex; gap: 16px; justify-content: center; }
+  .connector-wide { flex: 1; display: flex; justify-content: center; }
+  .connector { width: 1px; height: 22px; border-left: 1px dashed #2e2e2e; margin: 0 auto; }
+
+  .sections { display: flex; gap: 16px; align-items: flex-start; }
+  .section {
+    flex: 1; background: #1a1a1a; border-radius: 10px;
+    padding: 16px; border: 1px solid #222;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 700;
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid #222;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-ls { background: #b090e8; }
+  .dot-ln { background: #4ecca3; }
+
+  /* LIFESTYLE */
+  .ls-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .ls-row { display: flex; gap: 8px; align-items: center; }
+  .ls-label { font-size: 9px; color: #555; width: 76px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.06em; }
+  .ls-badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; flex-shrink: 0; margin-left: auto; }
+  .phase2 { background: #5b8fd618; color: #5b8fd6; border: 1px solid #5b8fd640; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip { padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+  .chip-ctx { background: #1e1040; color: #b090e8; border: 1px solid #3a2070; }
+  .chip-dev { background: #0a3a3a; color: #4ecca3; border: 1px solid #0e6060; }
+  .chip-tr  { background: #1a2a50; color: #5b8fd6; border: 1px solid #2a4080; }
+
+  /* LEARNING FEATURES */
+  .features { display: flex; flex-direction: column; gap: 6px; }
+  .feat {
+    border-radius: 6px; background: #111;
+    border: 1px solid #1e1e1e; overflow: hidden;
+  }
+  .feat.dim { opacity: 0.32; }
+  .feat-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 9px;
+  }
+  .feat-num  { font-size: 9px; color: #3a3a3a; width: 14px; text-align: right; flex-shrink: 0; }
+  .feat-name { font-size: 12px; font-weight: 600; flex: 1; }
+  .badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; flex-shrink: 0; }
+  .p1 { background: #ff6b3518; color: #ff6b35; border: 1px solid #ff6b3540; }
+  .p2 { background: #7a5db518; color: #b090e8; border: 1px solid #7a5db540; }
+  .p3 { background: #5b8fd618; color: #5b8fd6; border: 1px solid #5b8fd640; }
+  .p4 { background: #0e808018; color: #4ecca3; border: 1px solid #0e808040; }
+  .px { background: #22222218; color: #444;    border: 1px solid #33333330; }
+
+  /* SUB-NOTES */
+  .feat-notes {
+    padding: 0 9px 8px 31px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .note {
+    font-size: 10px;
+    color: #555;
+    line-height: 1.4;
+    position: relative;
+    padding-left: 10px;
+  }
+  .note::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: #333;
+  }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 14px; margin-top: 22px; justify-content: center; flex-wrap: wrap; }
+  .leg { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #444; }
+</style>
+</head>
+<body>
+
+<div class="title">Jenzi — описание продукта и целевой архитектуры</div>
+
+<!-- TIER 1 -->
+<div class="tier-wrap">
+  <div class="tier-label">
+    <div class="tier-label-text">Режим / профиль пользователя</div>
+    <div class="tier-line"></div>
+  </div>
+  <div class="top-modes">
+    <div class="mode-box mode-lifestyle">Lifestyle | Context</div>
+    <div class="mode-box mode-learning">Learning</div>
+  </div>
+</div>
+
+<div class="connector-row">
+  <div class="connector-wide"><div class="connector"></div></div>
+  <div class="connector-wide"><div class="connector"></div></div>
+</div>
+
+<!-- TIER 2 -->
+<div class="tier-wrap">
+  <div class="tier-label">
+    <div class="tier-label-text">Функциональные блоки</div>
+    <div class="tier-line"></div>
+  </div>
+  <div class="sections">
+
+    <!-- LIFESTYLE -->
+    <div class="section">
+      <div class="section-title">
+        <div class="dot dot-ls"></div>
+        Lifestyle | Context
+      </div>
+      <div class="ls-grid">
+        <div class="ls-row">
+          <div class="ls-label">Контекст</div>
+          <div class="chips">
+            <span class="chip chip-ctx">Аудио</span>
+            <span class="chip chip-ctx">Фото</span>
+            <span class="chip chip-ctx">Доки</span>
+            <span class="chip chip-ctx">Линк</span>
+            <span class="chip chip-ctx">Текст</span>
+          </div>
+          <div class="ls-badge p1">P1</div>
+        </div>
+        <div class="ls-row">
+          <div class="ls-label">Переводчик</div>
+          <div class="chips">
+            <span class="chip chip-tr">Транслейтор</span>
+          </div>
+          <div class="ls-badge p1">P1</div>
+        </div>
+        <div class="ls-row" style="align-items:flex-start; flex-direction:column; gap:5px;">
+          <div style="display:flex; align-items:center; gap:8px; width:100%;">
+            <div class="ls-label">Интеграции</div>
+            <div class="chips">
+              <span class="chip chip-ctx">Netflix</span>
+              <span class="chip chip-ctx">Фотоальбом</span>
+              <span class="chip chip-ctx">Соцсети</span>
+              <span class="chip chip-ctx">Mail</span>
+              <span class="chip chip-ctx">Zoom</span>
+              <span class="chip chip-ctx">Видеоигры</span>
+            </div>
+            <div class="ls-badge phase2">Phase 2</div>
+          </div>
+          <div style="padding-left:84px; font-size:10px; color:#444; line-height:1.4;">Интеграция с digital средой пользователя — сбор языкового контекста из привычных приложений</div>
+        </div>
+        <div class="ls-row" style="align-items:flex-start; flex-direction:column; gap:5px;">
+          <div style="display:flex; align-items:center; gap:8px; width:100%;">
+            <div class="ls-label">Устройство</div>
+            <div class="chips">
+              <span class="chip chip-dev">Брелок</span>
+              <span class="chip chip-dev">Smart Speaker</span>
+            </div>
+            <div class="ls-badge" style="background:#1a2a5018;color:#5b8fd6;border:1px solid #5b8fd640;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;flex-shrink:0;">Phase 3</div>
+          </div>
+          <div style="padding-left:84px; font-size:10px; color:#444; line-height:1.4;">Является интерфейсом для сбора контекста пользователя</div>
+        </div>
+      </div>
+
+      <!-- LEGEND -->
+      <div style="margin-top:16px; padding-top:11px; border-top:1px solid #222;">
+        <div style="font-size:9px; font-weight:700; color:#444; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:9px;">Легенда</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="leg"><span class="badge p1">P1</span> запускать первым</div>
+          <div class="leg"><span class="badge p2">P2</span> второй</div>
+          <div class="leg"><span class="badge p3">P3</span> третий</div>
+          <div class="leg"><span class="badge p4">P4</span> четвёртый</div>
+          <div class="leg"><span class="badge px">—</span> без приоритета</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARNING -->
+    <div class="section">
+      <div class="section-title">
+        <div class="dot dot-ln"></div>
+        Learning
+      </div>
+      <div class="features">
+
+        <!-- 1 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">1</div>
+            <div class="feat-name" style="color:#b090e8">AI Тьютор / Друг-компаньон</div>
+            <div class="badge p2">P2</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note" style="font-weight:600;color:#888;">Daily Challenge</div>
+            <div class="note" style="font-weight:600;color:#888;">Друг / компаньон</div>
+            <div class="note" style="padding-left:20px;">Продумать логику (пример с анекдотами по понедельникам)</div>
+            <div class="note" style="padding-left:20px;">Поступательное развитие логики компаньона на основе даты</div>
+            <div class="note">Продумать DS на тьютора</div>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="feat dim">
+          <div class="feat-header">
+            <div class="feat-num">2</div>
+            <div class="feat-name">Карточки</div>
+            <div class="badge px">—</div>
+            <div style="font-size:9px;font-weight:600;color:#4ecca3;background:#0e808015;border:1px solid #0e808035;padding:2px 7px;border-radius:3px;flex-shrink:0;">✓ реализовано</div>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="feat dim">
+          <div class="feat-header">
+            <div class="feat-num">3</div>
+            <div class="feat-name">Игры</div>
+            <div class="badge px">—</div>
+            <div style="font-size:9px;font-weight:600;color:#4ecca3;background:#0e808015;border:1px solid #0e808035;padding:2px 7px;border-radius:3px;flex-shrink:0;">✓ реализовано</div>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="feat dim">
+          <div class="feat-header">
+            <div class="feat-num">4</div>
+            <div class="feat-name">Библиотека</div>
+            <div class="badge px">—</div>
+            <div style="font-size:9px;font-weight:600;color:#4ecca3;background:#0e808015;border:1px solid #0e808035;padding:2px 7px;border-radius:3px;flex-shrink:0;">✓ реализовано</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note">Продумать реструктуризацию библиотеки согласно требованиям, которые переданы Вере</div>
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">5</div>
+            <div class="feat-name" style="color:#ff6b35">Daily Challenge</div>
+            <div class="badge p1">P1</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note">Пересоздать логику на основании нашей методологии</div>
+            <div class="note">Пересмотреть UX — количество кнопок внутри кнопки</div>
+            <div class="note">Рассмотреть 10 авторов</div>
+          </div>
+          <div style="margin: 4px 9px 8px 22px; border: 1px solid #ff6b3530; border-radius: 5px; background: #ff6b3508; padding: 7px 10px;">
+            <div style="display:flex; align-items:center; gap:7px; margin-bottom:4px;">
+              <div style="font-size:9px; color:#3a3a3a; width:14px; text-align:right; flex-shrink:0;">↳</div>
+              <div style="font-size:11px; font-weight:700; color:#ff6b35; flex:1;">DS — Daily Streak</div>
+              <div class="badge p1">P1</div>
+            </div>
+            <div style="padding-left:21px; display:flex; flex-direction:column; gap:3px;">
+              <div class="note">Унести или соединить с тьютором</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">6</div>
+            <div class="feat-name" style="color:#4ecca3">Трекшен</div>
+            <div class="badge p4">P4</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note">Customer journey пользователя по пути обучения — от первого урока до цели</div>
+            <div class="note">Визуальный трек прогресса: уровень, статус, пройденные этапы</div>
+            <div class="note">Мониторинг достижений и фиксация текущего уровня</div>
+            <div class="note">Мотивационный слой — напоминания, милстоуны, признание успеха</div>
+          </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">7</div>
+            <div class="feat-name" style="color:#ff6b35">Личный план обучения</div>
+            <div class="badge p1">P1</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note">Поправить систему деков и геймификации</div>
+          </div>
+        </div>
+
+        <!-- 8 -->
+        <div class="feat dim">
+          <div class="feat-header">
+            <div class="feat-num">8</div>
+            <div class="feat-name">Библиотека / Фича-топик</div>
+            <div class="badge px">—</div>
+          </div>
+          <div class="feat-notes" style="opacity:1">
+            <div class="note">Сделать инвестор-презентацию (миллиардеры)</div>
+          </div>
+        </div>
+
+        <!-- 9 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">9</div>
+            <div class="feat-name">Онбординг</div>
+            <div class="badge px">P5</div>
+            <div style="font-size:9px;font-weight:600;color:#4ecca3;background:#0e808015;border:1px solid #0e808035;padding:2px 7px;border-radius:3px;flex-shrink:0;">✓ реализовано</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note">Доработать Preply</div>
+          </div>
+        </div>
+
+        <!-- 10 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">10</div>
+            <div class="feat-name">Авторизация</div>
+            <div class="badge p1">P1</div>
+          </div>
+        </div>
+
+        <!-- 11 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">11</div>
+            <div class="feat-name" style="color:#5b8fd6">Медиа</div>
+            <div class="badge p3">P3</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note">Редактируемый контент с трендами, пэками из сериалов и подборками</div>
+          </div>
+        </div>
+
+        <!-- 12 -->
+        <div class="feat">
+          <div class="feat-header">
+            <div class="feat-num">12</div>
+            <div class="feat-name" style="color:#5b8fd6">Устройство</div>
+            <div class="badge" style="background:#1a2a5018;color:#5b8fd6;border:1px solid #5b8fd640;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;flex-shrink:0;">Phase 3</div>
+          </div>
+          <div class="feat-notes">
+            <div class="note">Является аудио интерфейсом для обучения</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; padding: 0 9px 8px 31px;">
+            <span class="chip chip-dev" style="font-size:10px;">Брелок</span>
+            <span class="chip chip-dev" style="font-size:10px;">Smart Speaker</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONNECTOR TIER 2→3 -->
+<div style="display:flex; justify-content:center; margin: 0;">
+  <div style="width:1px; height:22px; border-left:1px dashed #2e2e2e;"></div>
+</div>
+
+<!-- TIER 3 -->
+<div class="tier-wrap">
+  <div class="tier-label">
+    <div class="tier-label-text">Основные принципы работы</div>
+    <div class="tier-line"></div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:8px;">
+
+    <!-- Row 0: Flywheel + Personalization -->
+    <div style="display:flex; gap:12px;">
+
+      <div style="flex:1; background:#1a1a1a; border:1px solid #4ecca340; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; color:#4ecca3; margin-bottom:6px; display:flex; align-items:center; gap:7px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#4ecca3;flex-shrink:0;"></div>
+          Data Flywheel — маховик данных
+        </div>
+        <div style="font-size:10px; color:#555; line-height:1.5;">Система самообучения и самопрогрессирования на базе пользовательских данных. Чем больше данных → тем точнее модель → тем лучше опыт → тем выше вовлечённость → тем больше данных. Петля самоусиления.</div>
+      </div>
+
+      <div style="flex:1; background:#1a1a1a; border:1px solid #b090e840; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; color:#b090e8; margin-bottom:6px; display:flex; align-items:center; gap:7px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#b090e8;flex-shrink:0;"></div>
+          Высокая персонализация UX
+        </div>
+        <div style="font-size:10px; color:#555; line-height:1.5;">За счёт личного контекста пользователя — в программе обучения (подбор материала, темп, уровень) и в стиле общения AI-тьютора (тон, примеры, юмор, ритм).</div>
+      </div>
+
+    </div>
+
+    <!-- Row 1: 3 blocks -->
+    <div style="display:flex; gap:12px;">
+
+      <div style="flex:1; background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; color:#e8e8e8; margin-bottom:6px; display:flex; align-items:center; gap:7px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#5b8fd6;flex-shrink:0;"></div>
+          Безопасность и долговечность хранения данных
+        </div>
+        <div style="font-size:10px; color:#555; line-height:1.5;">Защита персональных данных пользователя, надёжное долгосрочное хранение, соответствие стандартам приватности</div>
+      </div>
+
+      <div style="flex:1; background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; color:#e8e8e8; margin-bottom:6px; display:flex; align-items:center; gap:7px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#b090e8;flex-shrink:0;"></div>
+          Сбор контекста из всех возможных сред
+        </div>
+        <div style="font-size:10px; color:#555; line-height:1.5;">Аудио, фото, документы, ссылки, текст — любой источник, где пользователь встречает язык в реальной жизни</div>
+      </div>
+
+      <div style="flex:1; background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; color:#e8e8e8; margin-bottom:6px; display:flex; align-items:center; gap:7px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#4ecca3;flex-shrink:0;"></div>
+          Обработка и хранение данных о пользователе
+        </div>
+        <div style="font-size:10px; color:#555; line-height:1.5;">Структурирование, обогащение и персистентное хранение собранного контекста для адаптации обучения</div>
+      </div>
+
+    </div>
+
+    <!-- Row 2: Engine block (full width) -->
+    <div style="background:#1a1a1a; border:1px solid #ff6b3530; border-radius:10px; padding:16px;">
+      <div style="font-size:12px; font-weight:700; color:#ff6b35; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+        <div style="width:6px;height:6px;border-radius:50%;background:#ff6b35;flex-shrink:0;"></div>
+        Образовательный движок Jenzi — методология обучающего процесса
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px;">
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">1 · Крашен</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Материал чуть выше текущего уровня — i+1. AI калибрует сложность автоматически.</div>
+        </div>
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">2 · Свейн</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Язык усваивается через производство речи. Момент «не хватает слова» — точка входа в Jenzi.</div>
+        </div>
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">3 · Episodic Memory</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Слова в эмоциональном контексте запоминаются в 2–3× лучше. Кафе, встреча, сериал — у слова есть место и эмоция.</div>
+        </div>
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">4 · Noticing Hypothesis · Шмидт</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Усваивается только то, что сознательно замечено. Нажатие кнопки — акт осознанной фиксации.</div>
+        </div>
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">5 · Affective Filter · Крашен</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Тревога блокирует усвоение. Расслабленное состояние = лучшее запоминание. Попытка вспомнить укрепляет нейронную связь.</div>
+        </div>
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">6 · Chunking · Миллер</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Мозг запоминает смысловые блоки. Jenzi пишет целые фразы и коллокации, не только слова.</div>
+        </div>
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">7 · Tiny Habits · Фогг</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Триггер → действие → награда. Услышал незнакомое слово — нажал кнопку — закрепил.</div>
+        </div>
+
+        <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:9px;">
+          <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:4px;">8 · Кривая Эббингауза</div>
+          <div style="font-size:10px; color:#555; line-height:1.45;">Интервальные повторения в нужный момент — система не даёт словам «забыться».</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Row 3: Versioning + B2B -->
+    <div style="display:flex; gap:12px;">
+
+      <div style="flex:1; background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; color:#e8e8e8; margin-bottom:6px; display:flex; align-items:center; gap:7px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#666;flex-shrink:0;"></div>
+          Поддержка версионности
+        </div>
+        <div style="font-size:10px; color:#555; line-height:1.5;">История изменений профиля и прогресса пользователя, возможность отката и аудита состояния</div>
+      </div>
+
+      <div style="flex:1; background:#1a1a1a; border:1px solid #ff6b3530; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; color:#ff6b35; margin-bottom:6px; display:flex; align-items:center; gap:7px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#ff6b35;flex-shrink:0;"></div>
+          B2B Data Layer
+        </div>
+        <div style="font-size:10px; color:#555; line-height:1.5;">Сбор агрегированных данных об обучении и прогрессе пользователей. Конфигурирование в структурированный материал для продаж B2B.</div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- CONNECTOR TIER 3→4 -->
+<div style="display:flex; justify-content:center; margin:0;">
+  <div style="width:1px; height:22px; border-left:1px dashed #2e2e2e;"></div>
+</div>
+
+<!-- TIER 4: TECHNICAL ARCHITECTURE -->
+<div class="tier-wrap">
+  <div class="tier-label">
+    <div class="tier-label-text">Техническая архитектура</div>
+    <div class="tier-line"></div>
+  </div>
+  <div style="background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:20px; overflow-x:auto;">
+
+    <svg viewBox="0 0 940 440" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:820px;max-width:940px;display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+
+      <defs>
+        <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 7 4 L 0 7 Z" fill="#2e2e2e"/>
+        </marker>
+        <marker id="arr-dash" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 7 4 L 0 7 Z" fill="#2a2a2a"/>
+        </marker>
+        <marker id="arr-fb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 7 4 L 0 7 Z" fill="#4ecca360"/>
+        </marker>
+      </defs>
+
+      <!-- Background -->
+      <rect width="940" height="440" fill="#141414" rx="0"/>
+
+      <!-- Left separator -->
+      <line x1="126" y1="8" x2="126" y2="430" stroke="#1e1e1e" stroke-width="1"/>
+
+      <!-- ── LAYER LABELS ── -->
+      <text x="120" y="35"  text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">01</text>
+      <text x="120" y="47"  text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">CLIENT</text>
+
+      <text x="120" y="122" text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">02</text>
+      <text x="120" y="134" text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">GATEWAY</text>
+
+      <text x="120" y="209" text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">03</text>
+      <text x="120" y="221" text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">SERVICES</text>
+
+      <text x="120" y="296" text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">04</text>
+      <text x="120" y="308" text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">AI / ML</text>
+
+      <text x="120" y="383" text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">05</text>
+      <text x="120" y="395" text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">DATA</text>
+
+      <!-- ═══════════════════════════════════════════
+           CONNECTORS — drawn first (behind boxes)
+      ═══════════════════════════════════════════ -->
+
+      <!-- BUS R1→R2  y=85 -->
+      <line x1="130" y1="85" x2="900" y2="85" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="200" y1="64" x2="200" y2="85" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="357" y1="64" x2="357" y2="85" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="514" y1="64" x2="514" y2="85" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="671" y1="64" x2="671" y2="85" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="828" y1="64" x2="828" y2="85" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="230" y1="85" x2="230" y2="107" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="515" y1="85" x2="515" y2="107" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="800" y1="85" x2="800" y2="107" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- R2 internal: API GW → Auth -->
+      <line x1="330" y1="129" x2="413" y2="129" stroke="#2a2a2a" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr-dash)"/>
+
+      <!-- BUS R2→R3  y=172 -->
+      <line x1="130" y1="172" x2="900" y2="172" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="230" y1="151" x2="230" y2="172" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="515" y1="151" x2="515" y2="172" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="800" y1="151" x2="800" y2="172" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="215" y1="172" x2="215" y2="194" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="415" y1="172" x2="415" y2="194" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="615" y1="172" x2="615" y2="194" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="815" y1="172" x2="815" y2="194" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- DIRECT R3→R4 (aligned pairs) -->
+      <line x1="215" y1="238" x2="215" y2="279" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="415" y1="238" x2="415" y2="279" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="615" y1="238" x2="615" y2="279" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="815" y1="238" x2="815" y2="279" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+
+      <!-- BUS R4→R5  y=346 -->
+      <line x1="130" y1="346" x2="900" y2="346" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="215" y1="325" x2="215" y2="346" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="415" y1="325" x2="415" y2="346" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="615" y1="325" x2="615" y2="346" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="815" y1="325" x2="815" y2="346" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="195" y1="346" x2="195" y2="368" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="342" y1="346" x2="342" y2="368" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="489" y1="346" x2="489" y2="368" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="636" y1="346" x2="636" y2="368" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <line x1="798" y1="346" x2="798" y2="368" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+
+
+      <!-- ═══════════════════════════════════════════
+           ROW 1 · CLIENT  y=20 h=44
+      ═══════════════════════════════════════════ -->
+      <rect x="130" y="20" width="140" height="44" rx="5" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="200" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#5b8fd6">Mobile App</text>
+      <text x="200" y="52" text-anchor="middle" font-size="8" fill="#2a4060">iOS · Android</text>
+
+      <rect x="287" y="20" width="140" height="44" rx="5" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="357" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#5b8fd6">Брелок</text>
+      <text x="357" y="52" text-anchor="middle" font-size="8" fill="#2a4060">BLE · Hardware</text>
+
+      <rect x="444" y="20" width="140" height="44" rx="5" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="514" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#5b8fd6">Smart Speaker</text>
+      <text x="514" y="52" text-anchor="middle" font-size="8" fill="#2a4060">Voice Interface</text>
+
+      <rect x="601" y="20" width="140" height="44" rx="5" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="671" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#5b8fd6">Web / PWA</text>
+      <text x="671" y="52" text-anchor="middle" font-size="8" fill="#2a4060">Dashboard · Admin</text>
+
+      <!-- External — dashed = Phase 2 -->
+      <rect x="758" y="20" width="140" height="44" rx="5" fill="#0a1830" stroke="#1a3060" stroke-width="1" stroke-dasharray="4,2"/>
+      <text x="828" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#5b8fd680">External Apps</text>
+      <text x="828" y="52" text-anchor="middle" font-size="8" fill="#1a3060">Netflix · Zoom · Mail</text>
+
+      <!-- ═══════════════════════════════════════════
+           ROW 2 · GATEWAY  y=107 h=44
+      ═══════════════════════════════════════════ -->
+      <rect x="130" y="107" width="200" height="44" rx="5" fill="#170c2c" stroke="#38185c" stroke-width="1"/>
+      <text x="230" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#b090e8">API Gateway</text>
+      <text x="230" y="139" text-anchor="middle" font-size="8" fill="#382060">REST · WebSocket · Rate Limit</text>
+
+      <rect x="415" y="107" width="200" height="44" rx="5" fill="#170c2c" stroke="#38185c" stroke-width="1"/>
+      <text x="515" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#b090e8">Auth Service</text>
+      <text x="515" y="139" text-anchor="middle" font-size="8" fill="#382060">OAuth2 · JWT · Sessions</text>
+
+      <rect x="700" y="107" width="200" height="44" rx="5" fill="#170c2c" stroke="#38185c" stroke-width="1"/>
+      <text x="800" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#b090e8">CDN / Media</text>
+      <text x="800" y="139" text-anchor="middle" font-size="8" fill="#382060">Static · Audio · Images</text>
+
+      <!-- ═══════════════════════════════════════════
+           ROW 3 · SERVICES  y=194 h=44
+      ═══════════════════════════════════════════ -->
+      <rect x="130" y="194" width="170" height="44" rx="5" fill="#091c1c" stroke="#0c4c4c" stroke-width="1"/>
+      <text x="215" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">Context Ingestion</text>
+      <text x="215" y="226" text-anchor="middle" font-size="8" fill="#083838">Audio · Photo · Text · Link</text>
+
+      <rect x="330" y="194" width="170" height="44" rx="5" fill="#091c1c" stroke="#0c4c4c" stroke-width="1"/>
+      <text x="415" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">Learning Engine</text>
+      <text x="415" y="226" text-anchor="middle" font-size="8" fill="#083838">Lessons · Daily Challenge</text>
+
+      <rect x="530" y="194" width="170" height="44" rx="5" fill="#091c1c" stroke="#0c4c4c" stroke-width="1"/>
+      <text x="615" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">AI Companion</text>
+      <text x="615" y="226" text-anchor="middle" font-size="8" fill="#083838">Tutor · Chat · Coaching</text>
+
+      <rect x="730" y="194" width="170" height="44" rx="5" fill="#091c1c" stroke="#0c4c4c" stroke-width="1"/>
+      <text x="815" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">Profile Service</text>
+      <text x="815" y="226" text-anchor="middle" font-size="8" fill="#083838">Progress · Streak · Plan</text>
+
+      <!-- ═══════════════════════════════════════════
+           ROW 4 · AI / ML  y=281 h=44
+      ═══════════════════════════════════════════ -->
+      <rect x="130" y="281" width="170" height="44" rx="5" fill="#1a0c08" stroke="#481808" stroke-width="1"/>
+      <text x="215" y="298" text-anchor="middle" font-size="10" font-weight="700" fill="#ff6b35">ASR · OCR</text>
+      <text x="215" y="313" text-anchor="middle" font-size="8" fill="#381008">Speech-to-Text · Vision</text>
+
+      <rect x="330" y="281" width="170" height="44" rx="5" fill="#1a0c08" stroke="#481808" stroke-width="1"/>
+      <text x="415" y="298" text-anchor="middle" font-size="10" font-weight="700" fill="#ff6b35">Calibration Engine</text>
+      <text x="415" y="313" text-anchor="middle" font-size="8" fill="#381008">Krashen i+1 · Difficulty</text>
+
+      <rect x="530" y="281" width="170" height="44" rx="5" fill="#1a0c08" stroke="#481808" stroke-width="1"/>
+      <text x="615" y="298" text-anchor="middle" font-size="10" font-weight="700" fill="#ff6b35">LLM Engine</text>
+      <text x="615" y="313" text-anchor="middle" font-size="8" fill="#381008">GPT-4 · Claude · RAG</text>
+
+      <rect x="730" y="281" width="170" height="44" rx="5" fill="#1a0c08" stroke="#481808" stroke-width="1"/>
+      <text x="815" y="298" text-anchor="middle" font-size="10" font-weight="700" fill="#ff6b35">Spaced Repetition</text>
+      <text x="815" y="313" text-anchor="middle" font-size="8" fill="#381008">Ebbinghaus · SM-2</text>
+
+      <!-- ═══════════════════════════════════════════
+           ROW 5 · DATA  y=368 h=44
+      ═══════════════════════════════════════════ -->
+      <rect x="130" y="368" width="130" height="44" rx="5" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="195" y="386" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b8fd6">PostgreSQL</text>
+      <text x="195" y="401" text-anchor="middle" font-size="7.5" fill="#182848">Users · Progress</text>
+
+      <rect x="277" y="368" width="130" height="44" rx="5" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="342" y="386" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b8fd6">Vector DB</text>
+      <text x="342" y="401" text-anchor="middle" font-size="7.5" fill="#182848">Context · Embeddings</text>
+
+      <rect x="424" y="368" width="130" height="44" rx="5" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="489" y="386" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b8fd6">Redis</text>
+      <text x="489" y="401" text-anchor="middle" font-size="7.5" fill="#182848">Cache · Sessions</text>
+
+      <rect x="571" y="368" width="130" height="44" rx="5" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="636" y="386" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b8fd6">Object Storage</text>
+      <text x="636" y="401" text-anchor="middle" font-size="7.5" fill="#182848">Media · Docs · Audio</text>
+
+      <rect x="718" y="368" width="160" height="44" rx="5" fill="#180800" stroke="#481400" stroke-width="1"/>
+      <text x="798" y="386" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ff6b35">Analytics + B2B</text>
+      <text x="798" y="401" text-anchor="middle" font-size="7.5" fill="#381000">ClickHouse · Reports</text>
+
+      <!-- ═══════════════════════════════════════════
+           LEGEND
+      ═══════════════════════════════════════════ -->
+      <rect x="130" y="420" width="770" height="1" fill="#1e1e1e"/>
+      <rect x="132" y="424" width="8" height="8" rx="2" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="145" y="431" font-size="7.5" fill="#444">Client</text>
+      <rect x="192" y="424" width="8" height="8" rx="2" fill="#170c2c" stroke="#38185c" stroke-width="1"/>
+      <text x="205" y="431" font-size="7.5" fill="#444">Gateway</text>
+      <rect x="260" y="424" width="8" height="8" rx="2" fill="#091c1c" stroke="#0c4c4c" stroke-width="1"/>
+      <text x="273" y="431" font-size="7.5" fill="#444">Services</text>
+      <rect x="328" y="424" width="8" height="8" rx="2" fill="#1a0c08" stroke="#481808" stroke-width="1"/>
+      <text x="341" y="431" font-size="7.5" fill="#444">AI / ML</text>
+      <rect x="388" y="424" width="8" height="8" rx="2" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="401" y="431" font-size="7.5" fill="#444">Data</text>
+      <line x1="444" y1="428" x2="468" y2="428" stroke="#2a2a2a" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr-dash)"/>
+      <text x="472" y="431" font-size="7.5" fill="#444">Internal call</text>
+      <line x1="543" y1="428" x2="567" y2="428" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr)"/>
+      <text x="571" y="431" font-size="7.5" fill="#444">Data flow</text>
+      <line x1="624" y1="428" x2="648" y2="428" stroke="#4ecca340" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-fb)"/>
+      <text x="652" y="431" font-size="7.5" fill="#444">Flywheel</text>
+      <rect x="705" y="424" width="8" height="8" rx="2" fill="#0a1830" stroke="#1a3060" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="718" y="431" font-size="7.5" fill="#444">Phase 2 / External</text>
+
+    </svg>
+
+    <!-- Block descriptions table -->
+    <div style="margin-top:20px; display:flex; flex-direction:column; gap:6px;">
+
+      <!-- Client -->
+      <div style="font-size:9px; font-weight:700; color:#5b8fd6; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">01 · Client — точки входа</div>
+      <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px;">
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Mobile App</span><br>Основной интерфейс пользователя. iOS и Android. Все ключевые сценарии обучения и захвата контекста.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Брелок</span><br>Физическое устройство на руке. Нажатие = фиксация момента. BLE передаёт данные в телефон.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Smart Speaker</span><br>Голосовой интерфейс для дома. Повторение слов, ответы тьютора, утренние сессии.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Web / PWA</span><br>Административный дашборд, настройки профиля, B2B-кабинет для организаций.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd680; font-weight:600;">External Apps ②</span><br>Интеграции с Netflix, Zoom, Mail и др. Сбор контекста из digital-среды пользователя. Phase 2.</div>
+      </div>
+
+      <!-- Gateway -->
+      <div style="font-size:9px; font-weight:700; color:#b090e8; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">02 · Gateway — шлюз и безопасность</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#b090e8; font-weight:600;">API Gateway</span><br>Единая точка входа для всех клиентов. Маршрутизация запросов, rate limiting, балансировка нагрузки.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#b090e8; font-weight:600;">Auth Service</span><br>Авторизация и аутентификация. OAuth2, JWT-токены, управление сессиями. Будущий корпоративный SSO для B2B.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#b090e8; font-weight:600;">CDN / Media</span><br>Раздача статики, аудиофайлов и изображений с минимальной задержкой. AWS CloudFront или Cloudflare.</div>
+      </div>
+
+      <!-- Services -->
+      <div style="font-size:9px; font-weight:700; color:#4ecca3; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">03 · Services — бизнес-логика</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px;">
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#4ecca3; font-weight:600;">Context Ingestion</span><br>Принимает и предобрабатывает все форматы контекста: аудио, фото, текст, ссылки. Отправляет в AI/ML на обработку.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#4ecca3; font-weight:600;">Learning Engine</span><br>Управляет обучающими сессиями, Daily Challenge, расписанием занятий и прогрессией уровней.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#4ecca3; font-weight:600;">AI Companion</span><br>Оркестрирует диалог с тьютором. Управляет контекстом разговора, тоном и персонализацией общения.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#4ecca3; font-weight:600;">Profile Service</span><br>Хранит и обновляет прогресс, стрики, личный план обучения, уровень и достижения пользователя.</div>
+      </div>
+
+      <!-- AI/ML -->
+      <div style="font-size:9px; font-weight:700; color:#ff6b35; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">04 · AI / ML — интеллект продукта</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px;">
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#ff6b35; font-weight:600;">ASR · OCR</span><br>Расшифровка аудио в текст (Whisper/Google STT) и распознавание текста на изображениях. Внешние API.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#ff6b35; font-weight:600;">Calibration Engine</span><br>Автоматически подбирает сложность материала под уровень пользователя по принципу Крашена i+1. In-house.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#ff6b35; font-weight:600;">LLM Engine</span><br>GPT-4 или Claude. Генерирует ответы тьютора, объяснения, упражнения. RAG на контексте пользователя. Внешний API.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#ff6b35; font-weight:600;">Spaced Repetition</span><br>Алгоритм интервального повторения по кривой Эббингауза (SM-2). Расписывает когда повторить каждое слово. In-house.</div>
+      </div>
+
+      <!-- Data -->
+      <div style="font-size:9px; font-weight:700; color:#5b8fd6; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">05 · Data — хранение</div>
+      <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px;">
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">PostgreSQL</span><br>Основная реляционная БД. Пользователи, прогресс, контент уроков, планы обучения.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Vector DB</span><br>Хранит embeddings контекста пользователя. Семантический поиск: "найди слова похожие на этот момент".</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Redis</span><br>Кеш и сессии. Хранит текущее состояние диалога с тьютором, быстрый доступ к активным данным.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Object Storage</span><br>Аудиозаписи, фотографии, документы пользователя. AWS S3 или аналог. Долгосрочное хранение.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#ff6b35; font-weight:600;">Analytics + B2B</span><br>ClickHouse для событийной аналитики. Источник для B2B-отчётности и продуктовых метрик.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- СПРАВКА -->
+<div style="margin-top:32px; background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:24px; max-width:100%;">
+  <div style="font-size:10px; font-weight:700; color:#555; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px;">Справка — об архитектуре</div>
+
+  <p style="font-size:12px; color:#aaa; line-height:1.7; margin-bottom:14px;">
+    Это классическая многослойная микросервисная архитектура. Для Jenzi она оправдана несколькими причинами: продукт работает с несколькими видами клиентов одновременно — мобильный телефон, физическое устройство, колонка, веб. Все они разные по природе и требуют унифицированного входа. Отсюда API Gateway как единая точка входа. Auth вынесен отдельно — это стандарт, позволяющий в будущем подключить корпоративный SSO для B2B.
+  </p>
+  <p style="font-size:12px; color:#aaa; line-height:1.7; margin-bottom:14px;">
+    AI/ML слой отделён от бизнес-логики намеренно: LLM-вызовы дорогие, медленные и масштабируются иначе, чем остальные сервисы. Их можно заменить, обновить или переключить провайдера, не трогая основную логику.
+  </p>
+  <p style="font-size:12px; color:#aaa; line-height:1.7; margin-bottom:20px;">
+    В слое данных — полиглотная персистентность: каждая база под свою задачу. PostgreSQL для структурированных данных, Vector DB для семантического поиска по контексту пользователя, Redis для скорости, Object Storage для медиафайлов, ClickHouse для аналитики.
+  </p>
+
+  <div style="font-size:10px; font-weight:700; color:#555; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:12px; padding-top:14px; border-top:1px solid #222;">Что in-house, что нет</div>
+
+  <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:16px;">
+    <div style="display:flex; gap:10px; font-size:11px; line-height:1.5;">
+      <span style="color:#ff6b35; font-weight:600; flex-shrink:0; width:220px;">LLM (GPT-4 / Claude)</span>
+      <span style="color:#555;">Внешний API. Строить свою языковую модель стоит $100M+ — нецелесообразно.</span>
+    </div>
+    <div style="display:flex; gap:10px; font-size:11px; line-height:1.5;">
+      <span style="color:#ff6b35; font-weight:600; flex-shrink:0; width:220px;">ASR (Speech-to-Text)</span>
+      <span style="color:#555;">Whisper (OpenAI), Google Speech или AssemblyAI. Готовые решения сильно лучше самодельных.</span>
+    </div>
+    <div style="display:flex; gap:10px; font-size:11px; line-height:1.5;">
+      <span style="color:#ff6b35; font-weight:600; flex-shrink:0; width:220px;">OCR</span>
+      <span style="color:#555;">Google Vision API или AWS Textract.</span>
+    </div>
+    <div style="display:flex; gap:10px; font-size:11px; line-height:1.5;">
+      <span style="color:#ff6b35; font-weight:600; flex-shrink:0; width:220px;">CDN и Object Storage</span>
+      <span style="color:#555;">AWS CloudFront + S3 или Cloudflare.</span>
+    </div>
+    <div style="display:flex; gap:10px; font-size:11px; line-height:1.5;">
+      <span style="color:#ff6b35; font-weight:600; flex-shrink:0; width:220px;">Хостинг</span>
+      <span style="color:#555;">AWS / GCP.</span>
+    </div>
+  </div>
+
+  <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:12px 14px; font-size:11px; line-height:1.6; color:#555;">
+    <span style="color:#4ecca3; font-weight:600;">In-house: </span>Context Ingestion логика, Learning Engine, Calibration (алгоритм Крашена), Spaced Repetition расписание, Profile Service, весь продуктовый слой.
+  </div>
+</div>
+
+<!-- SCALING STAGES -->
+<div style="margin-top:24px; background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:24px;">
+  <div style="font-size:10px; font-weight:700; color:#555; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:20px;">Стадии масштабирования</div>
+
+  <!-- Milestones timeline -->
+  <div style="display:flex; align-items:center; margin-bottom:24px; padding:0 4px;">
+    <div style="font-size:10px; font-weight:700; padding:4px 11px; border-radius:20px; background:#4ecca315; color:#4ecca3; border:1px solid #4ecca340; flex-shrink:0;">100K</div>
+    <div style="flex:1; height:1px; background:#222;"></div>
+    <div style="font-size:10px; font-weight:700; padding:4px 11px; border-radius:20px; background:#4ecca315; color:#4ecca3; border:1px solid #4ecca340; flex-shrink:0;">1M</div>
+    <div style="flex:1; height:1px; background:#222;"></div>
+    <div style="font-size:10px; font-weight:700; padding:4px 11px; border-radius:20px; background:#ff6b3515; color:#ff6b35; border:1px solid #ff6b3540; flex-shrink:0;">10M</div>
+    <div style="flex:1; height:1px; background:#222;"></div>
+    <div style="font-size:10px; font-weight:700; padding:4px 11px; border-radius:20px; background:#b090e815; color:#b090e8; border:1px solid #b090e840; flex-shrink:0;">30M</div>
+    <div style="flex:1; height:1px; background:#222;"></div>
+    <div style="font-size:10px; font-weight:700; padding:4px 11px; border-radius:20px; background:#5b8fd615; color:#5b8fd6; border:1px solid #5b8fd640; flex-shrink:0;">50M</div>
+    <div style="flex:1; height:1px; background:#222;"></div>
+    <div style="font-size:10px; font-weight:700; padding:4px 11px; border-radius:20px; background:#5b8fd615; color:#5b8fd6; border:1px solid #5b8fd640; flex-shrink:0;">100M</div>
+  </div>
+
+  <!-- Stage descriptions -->
+  <div style="display:flex; flex-direction:column; gap:8px;">
+
+    <div style="display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:start; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 14px;">
+      <div style="text-align:right; padding-top:2px;">
+        <div style="font-size:12px; font-weight:700; color:#4ecca3;">100K</div>
+        <div style="font-size:8px; color:#444; margin-top:2px; text-transform:uppercase; letter-spacing:0.06em;">MVP</div>
+      </div>
+      <div style="font-size:11px; color:#555; line-height:1.65;">Монолит держит без проблем. Это и есть целевой этап для старта.</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:start; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 14px;">
+      <div style="text-align:right; padding-top:2px;">
+        <div style="font-size:12px; font-weight:700; color:#4ecca3;">1M</div>
+        <div style="font-size:8px; color:#444; margin-top:2px; text-transform:uppercase; letter-spacing:0.06em;">Целевая арх.</div>
+      </div>
+      <div style="font-size:11px; color:#555; line-height:1.65;">Целевая архитектура полностью закрывает. Микросервисы разделены, Vector DB, Redis, ClickHouse на месте. Нужно добавить <span style="color:#e8e8e8;">read replica</span> у PostgreSQL и нормальный мониторинг (Datadog / Grafana).</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:start; background:#111; border:1px solid #ff6b3518; border-radius:6px; padding:11px 14px;">
+      <div style="text-align:right; padding-top:2px;">
+        <div style="font-size:12px; font-weight:700; color:#ff6b35;">10M</div>
+        <div style="font-size:8px; color:#444; margin-top:2px; text-transform:uppercase; letter-spacing:0.06em;">+ Kafka</div>
+      </div>
+      <div style="font-size:11px; color:#555; line-height:1.65;">Появляется первый незакрытый элемент: <span style="color:#ff6b35; font-weight:600;">асинхронная очередь сообщений</span> (Kafka или RabbitMQ). Без неё Context Ingestion начнёт блокировать остальные сервисы под нагрузкой пиков. Это не смена архитектуры — добавление одного слоя между сервисами. Плюс шардирование PostgreSQL или переход на CockroachDB.</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:start; background:#111; border:1px solid #b090e818; border-radius:6px; padding:11px 14px;">
+      <div style="text-align:right; padding-top:2px;">
+        <div style="font-size:12px; font-weight:700; color:#b090e8;">30M</div>
+        <div style="font-size:8px; color:#444; margin-top:2px; text-transform:uppercase; letter-spacing:0.06em;">Мультирегион</div>
+      </div>
+      <div style="font-size:11px; color:#555; line-height:1.65;"><span style="color:#b090e8; font-weight:600;">Нужна мультирегиональность.</span> Один дата-центр не даёт нужный latency глобально. Архитектура это поддерживает (stateless сервисы, Redis как session store), но требует инфраструктурной работы: несколько регионов AWS/GCP, глобальный load balancer, репликация данных между регионами.</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:start; background:#111; border:1px solid #5b8fd618; border-radius:6px; padding:11px 14px;">
+      <div style="text-align:right; padding-top:2px;">
+        <div style="font-size:12px; font-weight:700; color:#5b8fd6;">50M–100M</div>
+        <div style="font-size:8px; color:#444; margin-top:2px; text-transform:uppercase; letter-spacing:0.06em;">Горизонталь</div>
+      </div>
+      <div style="font-size:11px; color:#555; line-height:1.65;">Архитектура не меняется, <span style="color:#5b8fd6; font-weight:600;">масштабируется горизонтально.</span> Больше инстансов каждого сервиса, агрессивное кеширование, CDN edge nodes, возможно GraphQL federation если появится много клиентских типов. Это уровень Duolingo (500M registrations) — они работают на похожей microservices-архитектуре.</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MVP — ВРЕМЕННАЯ АРХИТЕКТУРА
+══════════════════════════════════════ -->
+<div style="font-size:10px; font-weight:700; color:#555; letter-spacing:0.1em; text-transform:uppercase; margin-top:48px; margin-bottom:20px; text-align:center; border-top:1px solid #1e1e1e; padding-top:36px;">МВП — Временная архитектура</div>
+
+<div style="display:flex; justify-content:center; margin:0 0 0 0;">
+  <div style="width:1px; height:22px; border-left:1px dashed #2e2e2e;"></div>
+</div>
+
+<div class="tier-wrap">
+  <div class="tier-label">
+    <div class="tier-label-text">МВП — временная архитектура</div>
+    <div class="tier-line"></div>
+  </div>
+  <div style="background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:20px; overflow-x:auto;">
+
+    <svg viewBox="0 0 940 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:820px;max-width:940px;display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+
+      <defs>
+        <marker id="arr-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 7 4 L 0 7 Z" fill="#2e2e2e"/>
+        </marker>
+      </defs>
+
+      <rect width="940" height="360" fill="#141414" rx="0"/>
+      <line x1="126" y1="8" x2="126" y2="350" stroke="#1e1e1e" stroke-width="1"/>
+
+      <!-- Layer labels -->
+      <text x="120" y="35"  text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">01</text>
+      <text x="120" y="47"  text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">CLIENT</text>
+      <text x="120" y="158" text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">02</text>
+      <text x="120" y="170" text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">MONOLITH</text>
+      <text x="120" y="295" text-anchor="end" font-size="8" fill="#555" font-weight="700" letter-spacing="0.08em">03</text>
+      <text x="120" y="307" text-anchor="end" font-size="7.5" fill="#444" letter-spacing="0.06em">INFRA</text>
+
+      <!-- BUS R1→R2 y=88 -->
+      <line x1="130" y1="88" x2="900" y2="88" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="322" y1="64" x2="322" y2="88" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="618" y1="64" x2="618" y2="88" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="322" y1="88" x2="322" y2="107" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr-m)"/>
+      <line x1="618" y1="88" x2="618" y2="107" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr-m)"/>
+
+      <!-- ROW 1: CLIENT y=20 h=44 -->
+      <rect x="222" y="20" width="200" height="44" rx="5" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="322" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#5b8fd6">Mobile App</text>
+      <text x="322" y="52" text-anchor="middle" font-size="8" fill="#2a4060">iOS · Android</text>
+      <rect x="518" y="20" width="200" height="44" rx="5" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="618" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#5b8fd6">Web / PWA</text>
+      <text x="618" y="52" text-anchor="middle" font-size="8" fill="#2a4060">Dashboard · Admin</text>
+
+      <!-- ROW 2: MONOLITH y=107 h=130 -->
+      <rect x="130" y="107" width="770" height="130" rx="8" fill="#0a1a1a" stroke="#4ecca350" stroke-width="1.5"/>
+      <text x="515" y="125" text-anchor="middle" font-size="9" font-weight="700" fill="#4ecca370" letter-spacing="0.1em">МОДУЛЬНЫЙ МОНОЛИТ</text>
+
+      <!-- Modules y=134 h=90 -->
+      <rect x="142" y="134" width="141" height="90" rx="5" fill="#111" stroke="#1e1e1e" stroke-width="1"/>
+      <text x="212" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#b090e8">Auth</text>
+      <text x="212" y="188" text-anchor="middle" font-size="8" fill="#382060">OAuth2 · JWT</text>
+
+      <rect x="293" y="134" width="141" height="90" rx="5" fill="#111" stroke="#1e1e1e" stroke-width="1"/>
+      <text x="363" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">Context Ingestion</text>
+      <text x="363" y="188" text-anchor="middle" font-size="8" fill="#083838">Audio · Photo · Text</text>
+
+      <rect x="444" y="134" width="141" height="90" rx="5" fill="#111" stroke="#1e1e1e" stroke-width="1"/>
+      <text x="514" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">Learning Engine</text>
+      <text x="514" y="188" text-anchor="middle" font-size="8" fill="#083838">Lessons · SM-2 · Plans</text>
+
+      <rect x="595" y="134" width="141" height="90" rx="5" fill="#111" stroke="#1e1e1e" stroke-width="1"/>
+      <text x="665" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">AI Companion</text>
+      <text x="665" y="188" text-anchor="middle" font-size="8" fill="#4ecca350">→ OpenAI API</text>
+
+      <rect x="746" y="134" width="141" height="90" rx="5" fill="#111" stroke="#1e1e1e" stroke-width="1"/>
+      <text x="816" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#4ecca3">Profile Service</text>
+      <text x="816" y="188" text-anchor="middle" font-size="8" fill="#083838">Progress · Streak</text>
+
+      <!-- BUS R2→R3 y=261 -->
+      <line x1="130" y1="261" x2="900" y2="261" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="212" y1="237" x2="212" y2="261" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="363" y1="237" x2="363" y2="261" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="514" y1="237" x2="514" y2="261" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="665" y1="237" x2="665" y2="261" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="816" y1="237" x2="816" y2="261" stroke="#1e1e1e" stroke-width="1"/>
+      <line x1="221" y1="261" x2="221" y2="280" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr-m)"/>
+      <line x1="416" y1="261" x2="416" y2="280" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr-m)"/>
+      <line x1="611" y1="261" x2="611" y2="280" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr-m)"/>
+      <line x1="806" y1="261" x2="806" y2="280" stroke="#1e1e1e" stroke-width="1" marker-end="url(#arr-m)"/>
+
+      <!-- ROW 3: INFRASTRUCTURE y=280 h=44 -->
+      <rect x="130" y="280" width="183" height="44" rx="5" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="221" y="297" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b8fd6">PostgreSQL</text>
+      <text x="221" y="312" text-anchor="middle" font-size="7.5" fill="#1e3860">+ pgvector · Users · Progress</text>
+
+      <rect x="325" y="280" width="183" height="44" rx="5" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="416" y="297" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b8fd6">Object Storage</text>
+      <text x="416" y="312" text-anchor="middle" font-size="7.5" fill="#1e3860">S3 · Cloudflare · Audio</text>
+
+      <rect x="520" y="280" width="183" height="44" rx="5" fill="#1a0c08" stroke="#481808" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <text x="611" y="297" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ff6b35">OpenAI API</text>
+      <text x="611" y="312" text-anchor="middle" font-size="7.5" fill="#381008">LLM · ASR · OCR · External</text>
+
+      <rect x="715" y="280" width="183" height="44" rx="5" fill="#0d1020" stroke="#1a2040" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <text x="806" y="297" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b8fd680">CDN / S3</text>
+      <text x="806" y="312" text-anchor="middle" font-size="7.5" fill="#1a2040">Cloudflare · AWS · External</text>
+
+      <!-- LEGEND -->
+      <rect x="130" y="337" width="770" height="1" fill="#1e1e1e"/>
+      <rect x="132" y="341" width="8" height="8" rx="2" fill="#0c1c36" stroke="#1c3868" stroke-width="1"/>
+      <text x="145" y="348" font-size="7.5" fill="#444">Client</text>
+      <rect x="186" y="341" width="8" height="8" rx="2" fill="#0a1a1a" stroke="#4ecca350" stroke-width="1"/>
+      <text x="199" y="348" font-size="7.5" fill="#444">Монолит</text>
+      <rect x="252" y="341" width="8" height="8" rx="2" fill="#090f1e" stroke="#182848" stroke-width="1"/>
+      <text x="265" y="348" font-size="7.5" fill="#444">Data</text>
+      <rect x="296" y="341" width="8" height="8" rx="2" fill="#1a0c08" stroke="#481808" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="309" y="348" font-size="7.5" fill="#444">External API</text>
+      <rect x="380" y="341" width="8" height="8" rx="2" fill="#0d1020" stroke="#1a2040" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="393" y="348" font-size="7.5" fill="#444">External Infra</text>
+
+    </svg>
+
+    <!-- Block descriptions MVP -->
+    <div style="margin-top:20px; display:flex; flex-direction:column; gap:6px;">
+
+      <div style="font-size:9px; font-weight:700; color:#5b8fd6; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">01 · Client</div>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:8px;">
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Mobile App</span><br>Основной и единственный приоритетный клиент на MVP. iOS и Android — все ключевые сценарии.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Web / PWA</span><br>Административный интерфейс и настройки профиля.</div>
+      </div>
+
+      <div style="font-size:9px; font-weight:700; color:#4ecca3; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">02 · Модульный монолит</div>
+      <div style="font-size:9px; color:#555; line-height:1.6; margin-bottom:8px;">Один сервис с пятью внутренними модулями. Граница между модулями существует в коде — но не в деплое. Когда придёт время, каждый модуль вытаскивается в отдельный сервис без переписывания логики — просто меняется транспорт с функции на HTTP/gRPC.</div>
+
+      <div style="font-size:9px; font-weight:700; color:#5b8fd6; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:2px; border-bottom:1px solid #1e1e1e; padding-bottom:4px;">03 · Infrastructure</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">PostgreSQL + pgvector</span><br>Одна БД вместо трёх. pgvector заменяет Vector DB для хранения и поиска по эмбеддингам контекста.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd6; font-weight:600;">Object Storage</span><br>S3 или Cloudflare R2. Аудио, фото, документы пользователя с первого дня.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#ff6b35; font-weight:600;">OpenAI API</span><br>Внешний. LLM для тьютора, Whisper для ASR, Vision для OCR. Без него нет продукта.</div>
+        <div style="font-size:9px; color:#555; line-height:1.4;"><span style="color:#5b8fd680; font-weight:600;">CDN / S3</span><br>Внешний. Cloudflare или AWS CloudFront. Статика и медиа — с первого дня, это дёшево.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     МИГРАЦИЯ НА ЦЕЛЕВУЮ АРХИТЕКТУРУ
+══════════════════════════════════════ -->
+<div style="margin-top:32px; background:#1a1a1a; border:1px solid #222; border-radius:10px; padding:24px;">
+  <div style="font-size:10px; font-weight:700; color:#555; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:20px;">Миграция на целевую архитектуру</div>
+
+  <!-- Phase timeline -->
+  <div style="display:flex; align-items:stretch; gap:0; margin-bottom:24px;">
+    <div style="flex:1; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:14px; text-align:center;">
+      <div style="font-size:9px; color:#444; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:5px;">МВП</div>
+      <div style="font-size:13px; color:#4ecca3; font-weight:700; margin-bottom:4px;">0–6 мес</div>
+      <div style="font-size:10px; color:#555; line-height:1.5;">Монолит<br>PostgreSQL · OpenAI API</div>
+    </div>
+    <div style="flex-shrink:0; width:44px; display:flex; align-items:center; justify-content:center;">
+      <svg width="44" height="16" viewBox="0 0 44 16"><line x1="2" y1="8" x2="33" y2="8" stroke="#333" stroke-width="1.5"/><path d="M 30 3 L 40 8 L 30 13 Z" fill="#333"/></svg>
+    </div>
+    <div style="flex:1; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:14px; text-align:center;">
+      <div style="font-size:9px; color:#444; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:5px;">Рост</div>
+      <div style="font-size:13px; color:#b090e8; font-weight:700; margin-bottom:4px;">6–18 мес</div>
+      <div style="font-size:10px; color:#555; line-height:1.5;">Auth + Redis + Vector DB<br>AI Companion → отдельный</div>
+    </div>
+    <div style="flex-shrink:0; width:44px; display:flex; align-items:center; justify-content:center;">
+      <svg width="44" height="16" viewBox="0 0 44 16"><line x1="2" y1="8" x2="33" y2="8" stroke="#333" stroke-width="1.5"/><path d="M 30 3 L 40 8 L 30 13 Z" fill="#333"/></svg>
+    </div>
+    <div style="flex:1; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:14px; text-align:center;">
+      <div style="font-size:9px; color:#444; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:5px;">Масштаб</div>
+      <div style="font-size:13px; color:#ff6b35; font-weight:700; margin-bottom:4px;">18+ мес</div>
+      <div style="font-size:10px; color:#555; line-height:1.5;">Микросервисы по доменам<br>ClickHouse · B2B Layer</div>
+    </div>
+  </div>
+
+  <!-- Triggers -->
+  <div style="font-size:9px; font-weight:700; color:#555; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:12px; padding-top:16px; border-top:1px solid #1e1e1e;">Триггеры перехода</div>
+  <div style="display:flex; flex-direction:column; gap:8px;">
+
+    <div style="display:grid; grid-template-columns:36px 1fr; gap:12px; align-items:start; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 12px;">
+      <div style="width:28px; height:28px; border-radius:50%; background:#4ecca315; border:1px solid #4ecca340; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#4ecca3; flex-shrink:0; margin-top:1px;">T1</div>
+      <div>
+        <div style="font-size:11px; font-weight:600; color:#e8e8e8; margin-bottom:4px;">5–10к активных пользователей или AI Companion начинает тормозить</div>
+        <div style="font-size:10px; color:#555; line-height:1.55;">Выносишь <span style="color:#4ecca3; font-weight:600;">AI Companion</span> в отдельный сервис. Он самый дорогой по ресурсам и масштабируется независимо от остальной бизнес-логики.</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:36px 1fr; gap:12px; align-items:start; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 12px;">
+      <div style="width:28px; height:28px; border-radius:50%; background:#4ecca315; border:1px solid #4ecca340; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#4ecca3; flex-shrink:0; margin-top:1px;">T2</div>
+      <div>
+        <div style="font-size:11px; font-weight:600; color:#e8e8e8; margin-bottom:4px;">Контекст пользователей растёт и поиск по нему замедляется</div>
+        <div style="font-size:10px; color:#555; line-height:1.55;">Переносишь embeddings из pgvector в полноценный <span style="color:#4ecca3; font-weight:600;">Vector DB</span> — Pinecone, Weaviate или Qdrant. Просто другое хранилище для одного типа данных, логика не меняется.</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:36px 1fr; gap:12px; align-items:start; background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 12px;">
+      <div style="width:28px; height:28px; border-radius:50%; background:#4ecca315; border:1px solid #4ecca340; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#4ecca3; flex-shrink:0; margin-top:1px;">T3</div>
+      <div>
+        <div style="font-size:11px; font-weight:600; color:#e8e8e8; margin-bottom:4px;">Команда вырастает до 4–5 разработчиков или начинаются конфликты при деплое</div>
+        <div style="font-size:10px; color:#555; line-height:1.55;">Разбиваешь монолит по доменам. <span style="color:#4ecca3; font-weight:600;">Context Ingestion → Learning Engine → Profile Service</span> становятся отдельными сервисами. Именно в таком порядке — сначала самые нагруженные.</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:2px;">
+      <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 12px;">
+        <div style="font-size:9px; font-weight:700; color:#b090e8; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.06em;">Auth Service — отдельно</div>
+        <div style="font-size:10px; color:#555; line-height:1.55;">Когда появляется первый B2B-клиент с требованием SSO. Обычно 18–24 месяца от запуска.</div>
+      </div>
+      <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 12px;">
+        <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.06em;">Redis</div>
+        <div style="font-size:10px; color:#555; line-height:1.55;">Как только начинаются проблемы с производительностью сессий — обычно на 2–3к пользователях.</div>
+      </div>
+      <div style="background:#111; border:1px solid #1e1e1e; border-radius:6px; padding:11px 12px;">
+        <div style="font-size:9px; font-weight:700; color:#ff6b35; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.06em;">ClickHouse</div>
+        <div style="font-size:10px; color:#555; line-height:1.55;">Когда нужны B2B-отчёты или продуктовая аналитика тормозит на PostgreSQL.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Strangler Fig -->
+  <div style="margin-top:16px; background:#0a1a0a; border:1px solid #4ecca325; border-radius:6px; padding:15px;">
+    <div style="font-size:10px; font-weight:700; color:#4ecca3; margin-bottom:8px; letter-spacing:0.07em; text-transform:uppercase;">Strangler Fig Pattern — принцип перехода</div>
+    <p style="font-size:11px; color:#555; line-height:1.65; margin-bottom:8px;">Никогда не переписывай всё сразу. Каждый сервис выносится через <span style="color:#4ecca3;">strangler fig</span>: сначала новый сервис работает параллельно, трафик переключается постепенно, старый код удаляется после стабилизации. 2–4 недели на каждый сервис — без риска положить продакшн.</p>
+    <p style="font-size:11px; color:#555; line-height:1.65;">Если с первого дня писать монолит с чистыми границами между модулями — переход в микросервисы будет рефакторингом, а не переписыванием.</p>
+  </div>
+
+</div>
+
+</body>
+</html>
